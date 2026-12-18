@@ -32,7 +32,6 @@ BookData::~BookData() {
     Keyword_file_.seekp(0);
     Keyword_file_.write(reinterpret_cast<char*>(&Keyword_Head), sizeof(Header));
 
-
     Book_file_.close();
     ISBN_index_.close();
     Bookname_file_.close();
@@ -45,7 +44,7 @@ BookData::~BookData() {
 
 //可能的用于初始化的函数
 Header make_header() {
-    Header head;
+    Header head{};
     head.size = 1;
     head.real_size = 0;
     head.head_num = 0;
@@ -65,7 +64,7 @@ Book make_book(std::string isbn, std::string bookname = "", std::string author =
     return book;
 };
 Bookname_record make_bookname_record(std::string bookname, std::string isbn) {
-    Bookname_record bookname_record;
+    Bookname_record bookname_record{};
     bookname_record.len = bookname.size();
     memcpy(bookname_record.Bookname, bookname.c_str(), bookname.size());
     bookname_record.ISBN_len = isbn.size();
@@ -73,7 +72,7 @@ Bookname_record make_bookname_record(std::string bookname, std::string isbn) {
     return bookname_record;
 };
 Author_record make_author_record(std::string author, std::string isbn) {
-    Author_record author_record;
+    Author_record author_record{};
     author_record.len = author.size();
     memcpy(author_record.Author, author.c_str(), author.size());
     author_record.ISBN_len = isbn.size();
@@ -81,7 +80,7 @@ Author_record make_author_record(std::string author, std::string isbn) {
     return author_record;
 }
 Keyword_record make_keyword_record(std::string keyword, std::string isbn) {
-    Keyword_record keyword_record;
+    Keyword_record keyword_record{};
     keyword_record.len = keyword.size();
     memcpy(keyword_record.keyword, keyword.c_str(), keyword.size());
     keyword_record.ISBN_len = isbn.size();
@@ -89,25 +88,25 @@ Keyword_record make_keyword_record(std::string keyword, std::string isbn) {
     return keyword_record;
 }
 BookBlock make_bookblock() {
-    BookBlock block;
+    BookBlock block{};
     std::memset(&block, 0, sizeof(block));
     block.next = -1;
     return block;
 }
 BooknameBlock make_booknameblock() {
-    BooknameBlock block;
+    BooknameBlock block{};
     std::memset(&block, 0, sizeof(block));
     block.next = -1;
     return block;
 }
 AuthorBlock make_authorblock() {
-    AuthorBlock block;
+    AuthorBlock block{};
     std::memset(&block, 0, sizeof(block));
     block.next = -1;
     return block;
 }
 KeywordBlock make_keywordblock() {
-    KeywordBlock block;
+    KeywordBlock block{};
     std::memset(&block, 0, sizeof(block));
     block.next = -1;
     return block;
@@ -152,7 +151,7 @@ ll keyword_index_pose(ll x) {
 //所有对文件的读写函数
 BookBlock BookData::read_book(ll x) {
     read_ready(Book_file_, book_pose(x));
-    BookBlock block;
+    BookBlock block{};
     Book_file_.read(reinterpret_cast<char*>(&block), sizeof(block));
     return block;
 };
@@ -162,7 +161,7 @@ void BookData::write_book(ll x, BookBlock book) {
 };
 ISBN_index BookData::read_isbn_index(ll x) {
     read_ready(ISBN_index_, isbn_pose(x));
-    ISBN_index isbn;
+    ISBN_index isbn{};
     ISBN_index_.read(reinterpret_cast<char*>(&isbn), sizeof(isbn));
     return isbn;
 };
@@ -172,7 +171,7 @@ void BookData::write_isbn_index(ll x, ISBN_index isbn) {
 };
 BooknameBlock BookData::read_bookname(ll x) {
     read_ready(Bookname_file_, bookname_pose(x));
-    BooknameBlock block;
+    BooknameBlock block{};
     Bookname_file_.read(reinterpret_cast<char*>(&block), sizeof(block));
     return block;
 }
@@ -182,7 +181,7 @@ void BookData::write_bookname(ll x, BooknameBlock block) {
 }
 Bookname_index BookData::read_bookname_index(ll x) {
     read_ready(Bookname_index_, bookname_index_pose(x));
-    Bookname_index bookname;
+    Bookname_index bookname{};
     Bookname_index_.read(reinterpret_cast<char*>(&bookname), sizeof(bookname));
     return bookname;
 };
@@ -192,7 +191,7 @@ void BookData::write_bookname_index(ll x, Bookname_index bookname) {
 };
 AuthorBlock BookData::read_author(ll x) {
     read_ready(Author_file_, author_pose(x));
-    AuthorBlock block;
+    AuthorBlock block{};
     Author_file_.read(reinterpret_cast<char*>(&block), sizeof(block));
     return block;
 }
@@ -202,7 +201,7 @@ void BookData::write_author(ll x, AuthorBlock block) {
 }
 Author_index BookData::read_author_index(ll x) {
     read_ready(Author_index_, author_index_pose(x));
-    Author_index author;
+    Author_index author{};
     Author_index_.read(reinterpret_cast<char*>(&author), sizeof(author));
     return author;
 };
@@ -213,7 +212,7 @@ void BookData::write_author_index(ll x, Author_index author) {
 
 KeywordBlock BookData::read_keyword(ll x) {
     read_ready(Keyword_file_, keyword_pose(x));
-    KeywordBlock block;
+    KeywordBlock block{};
     Keyword_file_.read(reinterpret_cast<char*>(&block), sizeof(block));
     return block;
 }
@@ -223,7 +222,7 @@ void BookData::write_keyword(ll x, KeywordBlock block) {
 }
 Keyword_index BookData::read_keyword_index(ll x) {
     read_ready(Keyword_index_, keyword_index_pose(x));
-    Keyword_index keyword;
+    Keyword_index keyword{};
     Keyword_index_.read(reinterpret_cast<char*>(&keyword), sizeof(keyword));
     return keyword;
 };
@@ -502,7 +501,7 @@ void BookData::BookBlock_split(ll tag, ll index_pose, BookBlock& block) {
     std::memset(&block.map[block.size],0,(p - block.size) * sizeof(Book));
     write_book(tag,block);
     write_book(block.next,newblock);
-    ISBN_index nextindex;
+    ISBN_index nextindex{};
     nextindex.min_ISBN = newblock.map[0];
     nextindex.id = block.next;
     isbn_index_add(index_pose + 1,nextindex);
@@ -680,7 +679,7 @@ void BookData::BooknameBlock_split(ll tag, ll index_pose, BooknameBlock& block) 
     std::memset(&block.map[block.size],0,(p - block.size) * sizeof(Bookname_record));
     write_bookname(tag,block);
     write_bookname(block.next,newblock);
-    Bookname_index nextindex;
+    Bookname_index nextindex{};
     nextindex.min_BOOKNAME = newblock.map[0];
     nextindex.id = block.next;
     bookname_index_add(index_pose + 1,nextindex);
@@ -713,7 +712,7 @@ void BookData::bookname_insert(std::string bookname, std::string isbn) {
         block.size = 1;
         block.map[0] = entry;
         write_bookname(tag,block);
-        Bookname_index dir;
+        Bookname_index dir{};
         dir.min_BOOKNAME = entry;
         dir.id = tag;
         bookname_index_add(0,dir);
@@ -877,7 +876,7 @@ void BookData::AuthorBlock_split(ll tag, ll index_pose, AuthorBlock& block) {
     std::memset(&block.map[block.size],0,(p - block.size) * sizeof(Author_record));
     write_author(tag,block);
     write_author(block.next,newblock);
-    Author_index nextindex;
+    Author_index nextindex{};
     nextindex.min_AUTHOR = newblock.map[0];
     nextindex.id = block.next;
     author_index_add(index_pose + 1,nextindex);
@@ -910,7 +909,7 @@ void BookData::author_insert(std::string author, std::string isbn) {
         block.size = 1;
         block.map[0] = entry;
         write_author(tag, block);
-        Author_index dir;
+        Author_index dir{};
         dir.min_AUTHOR = entry;
         dir.id = tag;
         author_index_add(0, dir);
@@ -1074,7 +1073,7 @@ void BookData::KeywordBlock_split(ll tag, ll index_pose, KeywordBlock& block) {
     std::memset(&block.map[block.size],0,(p - block.size) * sizeof(Keyword_record));
     write_keyword(tag,block);
     write_keyword(block.next,newblock);
-    Keyword_index nextindex;
+    Keyword_index nextindex{};
     nextindex.min_KEYWORD = newblock.map[0];
     nextindex.id = block.next;
     keyword_index_add(index_pose + 1,nextindex);
@@ -1107,7 +1106,7 @@ void BookData::keyword_insert(std::string keyword, std::string isbn) {
         block.size = 1;
         block.map[0] = entry;
         write_keyword(tag, block);
-        Keyword_index dir;
+        Keyword_index dir{};
         dir.min_KEYWORD = entry;
         dir.id = tag;
         keyword_index_add(0, dir);

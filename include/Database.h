@@ -7,5 +7,8 @@
 class Database {
 private:
     BookData bookdata;
+    AccountData accountdata;
+public:
+    
 };
 #endif //BOOKSTORE_DATABASE_H
