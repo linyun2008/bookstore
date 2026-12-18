@@ -1,0 +1,12 @@
+#ifndef BOOKSTORE_ACCOUNTDATA_H
+#define BOOKSTORE_ACCOUNTDATA_H
+struct Account {
+
+};
+
+
+
+
+
+
+#endif //BOOKSTORE_ACCOUNTDATA_H

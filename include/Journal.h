@@ -1,0 +1,6 @@
+
+
+#ifndef BOOKSTORE_JOURNAL_H
+#define BOOKSTORE_JOURNAL_H
+
+#endif //BOOKSTORE_JOURNAL_H
