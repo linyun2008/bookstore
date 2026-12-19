@@ -1,1 +1,155 @@
+#include "System.h"
+#include <iomanip>
+#include <algorithm>
+System::System() : database(), log_stack(), cnt_account{}, cnt_book{} {
+}
+Account System::getAccount() {
+    return cnt_account;
+};
+int System::getAuthority() {
+    return cnt_account.privilege;
+};
+bool System::login(std::string userId, std::string password) {
+    if (!database.checkAccount(userId, password)) return false;
+    Account account = database.getAccount(userId);
+    log_stack.push_back(account);
+    cnt_account = account;
+    return true;
+};
+bool System::logout() {
+    if (log_stack.empty()) return false;
+    log_stack.pop_back();
+    if (log_stack.empty()) {
+        cnt_account = Account{};
+    }else {
+        cnt_account = log_stack.back();
+    }
+    return true;
+};
+bool System::isLoggedIn(std::string userId) {
+    for (auto p : log_stack) {
+        std::string s(p.userid, p.userid_len);
+        if (s == userId) return true;
+    }
+    return false;
+};
+bool System::selectBook(std::string isbn) {
+    if (getAuthority() < 3) return false;
+    if (isbn.empty()) return false;
+    Book book{};
+    if (!database.ISBN_queryBook(isbn, book)) {
+        book = make_book(isbn);
+    }
+    cnt_book = book;
+    return true;
+};
+bool System::registerAccount(std::string isbn, std::string password, std::string username) {
+    return database.addAccount(isbn, password, 1, username);
+};
+bool System::changePassword(std::string userId, std::string currentPassword, std::string newPassword) {
+    if (getAuthority() < 1 ) return false;
+    Account account = database.getAccount(userId);
+    if (account.userid_len == 0) return false;
+    bool tag = (getAuthority() == 7);
+    return database.change_Password(userId, currentPassword, newPassword, tag);
+};
 
+bool System::addAccount(std::string userId, std::string password, int privilege, std::string username) {
+    if (getAuthority() < 3) return false;
+    if (privilege != 1 && privilege != 3 && privilege != 7) return false;
+    if (privilege >= getAuthority()) return false;
+    return database.addAccount(userId, password, privilege, username);
+}
+
+bool System::deleteAccount(std::string userId) {
+    if (getAuthority() < 7) return false;
+    Account account = database.getAccount(userId);
+    if (account.userid_len == 0) return false;
+    if (isLoggedIn(userId)) return false;
+    return database.deleteAccount(userId);
+};
+
+bool System::buyBook(std::string isbn, int quantity) {
+    if (getAuthority() < 1 || quantity <= 0) return false;
+    double totalPrice = 0;
+    if (cnt_book.ISBN_len == 0) return false;
+    if (!database.buyBook(isbn, quantity, totalPrice)) return false;
+    cnt_book.stock -= quantity;
+    std::cout << std::fixed << std::setprecision(2)<< totalPrice << '\n';
+    return true;
+};
+
+bool System::modifyBook(Book newbook) {
+    if (getAuthority() < 3) return false;
+    if (cnt_book.ISBN_len == 0) return false;
+    std::string oldIsbn(cnt_book.ISBN, cnt_book.ISBN_len);
+    std::string newIsbn(newbook.ISBN, newbook.ISBN_len);
+    if (oldIsbn != newIsbn) {
+        Book book{};
+        if (database.ISBN_queryBook(newIsbn, book)) return false;
+    }
+    database.modifyBook(cnt_book, newbook);
+    cnt_book = newbook;
+    return true;
+};
+
+bool System::importBook(int quantity, double totalCost) {
+    if (getAuthority() < 3) return false;
+    if (quantity <= 0 || totalCost <= 0) return false;
+    if (cnt_book.ISBN_len == 0) return false;
+    std::string isbn(cnt_book.ISBN, cnt_book.ISBN_len);
+    database.import(isbn, quantity, totalCost);
+    cnt_book.stock += quantity;
+    return true;
+};
+
+bool System::showFinance(int count, bool tag) {
+    if (getAuthority() < 7) return false;
+    int totalcount = database.getCount();
+    if (tag) {
+        if (count < 0) return false;
+        if (count == 0) {
+            std::cout << '\n';
+            return true;
+        }
+        if (count > totalcount) return false;
+    } else {
+        count = totalcount;
+    }
+    payrecord result = database.getpay(count);
+    std::cout << "+ " << std::fixed << std::setprecision(2) << result.income << " - " << result.cost << '\n';
+    return true;
+};
+
+bool System::show(std::string method, std::string key) {
+    if (getAuthority() < 1) return false;
+    if (method != "all" && key.size() == 0) return false;
+    std::vector<Book> ans;
+    if (method == "all") {
+        ans = database.getAll();
+    } else if (method == "isbn") {
+        Book book{};
+        if (database.ISBN_queryBook(key, book)) {
+            ans.push_back(book);
+        }
+    } else if (method == "bookname") {
+        ans = database.Bookname_queryBook(key);
+    } else if (method == "author") {
+        ans = database.Author_queryBook(key);
+    } else if (method == "keyword") {
+        ans = database.Keyword_queryBook(key);
+    }
+    std::sort(ans.begin(), ans.end(), [](const Book& a, const Book& b) {
+        std::string as(a.ISBN, a.ISBN_len);
+        std::string bs(b.ISBN, b.ISBN_len);
+        return as < bs;
+    });
+    if (ans.empty()) {
+        std::cout << '\n';
+        return true;
+    }
+    for (const Book& book : ans) {
+        std::cout << std::string(book.ISBN, book.ISBN_len) << '\t' << std::string(book.Bookname, book.Bookname_len) << '\t' << std::string(book.Author, book.Author_len) << '\t' << std::string(book.keyword, book.keyword_len) << '\t' << std::fixed << std::setprecision(2) << book.price << '\t' << book.stock << '\n';
+    }
+    return true;
+}

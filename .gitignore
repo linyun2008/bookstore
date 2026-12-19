@@ -1,1 +1,27 @@
 requirements.md
+# CMake / 编译产物
+cmake-build-*/
+build/
+out/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+build.ninja
+compile_commands.json
+
+# IDE
+.idea/
+.vscode/
+.vs/
+
+# 可执行文件与目标文件
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.lib
+
+# 系统文件
+.DS_Store
+Thumbs.db

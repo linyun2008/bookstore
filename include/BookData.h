@@ -16,6 +16,20 @@ struct Book {
     int Bookname_len;
     int Author_len;
     int keyword_len;
+    int stock;
+    double price;
+};
+Book make_book(std::string isbn, std::string bookname = "", std::string author = "", std::string keyword = "") {
+    Book book{};
+    book.ISBN_len = isbn.size();
+    memcpy(book.ISBN, isbn.c_str(), book.ISBN_len);
+    book.Bookname_len = bookname.size();
+    memcpy(book.Bookname, bookname.c_str(), bookname.size());
+    book.Author_len = author.size();
+    memcpy(book.Author, author.c_str(), author.size());
+    book.keyword_len = keyword.size();
+    memcpy(book.keyword, keyword.c_str(), keyword.size());
+    return book;
 };
 struct Bookname_record {
     char Bookname[60];
@@ -206,11 +220,12 @@ public:
     void keyword_erase(std::string keyword, std::string isbn);
     std::vector<Keyword_record> keyword_find(std::string keyword);
 
-
+    void purchase(std::string isbn, int quantity);
     void update(Book& book, Book& newbook);
     Book search(std::string isbn);
     std::vector<Book> bookname_search(std::string bookname);
     std::vector<Book> author_search(std::string author);
     std::vector<Book> keyword_search(std::string keyword);
+    std::vector<Book> get_all();
 };
 #endif //BOOKSTORE_BOOKDATA_H

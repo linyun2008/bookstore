@@ -51,18 +51,6 @@ Header make_header() {
     head.head_free_num = -1;
     return head;
 }
-Book make_book(std::string isbn, std::string bookname = "", std::string author = "", std::string keyword = "") {
-    Book book{};
-    book.ISBN_len = isbn.size();
-    memcpy(book.ISBN, isbn.c_str(), book.ISBN_len);
-    book.Bookname_len = bookname.size();
-    memcpy(book.Bookname, bookname.c_str(), bookname.size());
-    book.Author_len = author.size();
-    memcpy(book.Author, author.c_str(), author.size());
-    book.keyword_len = keyword.size();
-    memcpy(book.keyword, keyword.c_str(), keyword.size());
-    return book;
-};
 Bookname_record make_bookname_record(std::string bookname, std::string isbn) {
     Bookname_record bookname_record{};
     bookname_record.len = bookname.size();
@@ -1219,6 +1207,15 @@ std::vector<Keyword_record> BookData::keyword_find(std::string keyword) {
 }
 
 //图书状态更新函数
+void BookData::purchase(std::string isbn, int quantity) {
+    Book book = make_book(isbn);
+    ll pose = findbook(book);
+    Book_file_.seekg(pose);
+    Book_file_.read(reinterpret_cast<char*>(&book), sizeof(Book));
+    book.stock -= quantity;
+    Book_file_.seekp(pose);
+    Book_file_.write(reinterpret_cast<char*>(&book), sizeof(Book));
+}
 void BookData::update(Book& book, Book& newbook) {
     std::string oldBookname(book.Bookname, book.Bookname_len);
     std::string newBookname(newbook.Bookname, newbook.Bookname_len);
@@ -1296,6 +1293,18 @@ std::vector<Book> BookData::keyword_search(std::string keyword) {
     std::vector<Book> result;
     for (auto p : ans) {
         result.push_back(search(std::string(p.ISBN, p.ISBN_len)));
+    }
+    return result;
+};
+
+std::vector<Book> BookData::get_all() {
+    std::vector<Book> result;
+    for (int i = 0 ; i < Book_Head.real_size; i++) {
+        ISBN_index p = read_isbn_index(i);
+        BookBlock block = read_book(p.id);
+        for (int i = 0; i < block.size; i++) {
+            result.push_back(block.map[i]);
+        }
     }
     return result;
 };
