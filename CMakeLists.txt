@@ -13,7 +13,6 @@ include_directories(include)
 
 # 源文件
 set(SOURCES
-        src/Parser.cpp
         src/BookData.cpp
         src/Database.cpp
         src/System.cpp

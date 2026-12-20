@@ -12,8 +12,8 @@ Account make_account(std::string userid, std::string password = "", std::string 
     account.privilege= privilege;
     return account;
 }
-Header make_header() {
-    Header head{};
+Headerr make_headerr() {
+    Headerr head{};
     head.size = 1;
     head.real_size = 0;
     head.head_num = 0;
@@ -45,7 +45,7 @@ Block make_block() {
     return block;
 }
 ll account_pose(int x) {
-    return sizeof(Header) + x * sizeof(Block);
+    return sizeof(Headerr) + x * sizeof(Block);
 }
 ll dir_pose(int x) {
     return x * sizeof(dirEntry);
@@ -55,11 +55,11 @@ AccountData::AccountData(const std::string& data_path, const std::string& dir_pa
     dir_path_ = dir_path;
     open_init();
     Account_file_.seekg(0);
-    Account_file_.read(reinterpret_cast<char*>(&Head), sizeof(Header));
+    Account_file_.read(reinterpret_cast<char*>(&Head), sizeof(Headerr));
 }
 AccountData::~AccountData() {
     Account_file_.seekp(0);
-    Account_file_.write(reinterpret_cast<char*>(&Head), sizeof(Header));
+    Account_file_.write(reinterpret_cast<char*>(&Head), sizeof(Headerr));
     Account_file_.close();
     dir_file_.close();
 }
@@ -112,8 +112,8 @@ void AccountData::open_init() {
     }
     if (!account_open || !dir_open) {
         std::fstream new_data(Account_path_,std::ios::in | std::ios::out | std::ios::binary | std::ios::trunc);
-        Head = make_header();
-        new_data.write(reinterpret_cast<char*>(&Head), sizeof(Header));
+        Head = make_headerr();
+        new_data.write(reinterpret_cast<char*>(&Head), sizeof(Headerr));
         Block block = make_block();
         new_data.write(reinterpret_cast<char*>(&block), sizeof(block));
         std::fstream new_dir(dir_path_,std::ios::in | std::ios::out | std::ios::binary | std::ios::trunc);
@@ -196,10 +196,10 @@ void AccountData::block_split(ll tag, ll dir_pose, Block& block) {
     dir_add(dir_pose + 1, nextdir);
 }
 void AccountData::block_merge(ll tag, ll dir_pose, Block& block) {
-    while (block.size <= capacity / 2 && block.next != -1) {
+    while (block.size <= Capacity / 2 && block.next != -1) {
         Block nextblock = read_account(block.next);
         ll next = block.next;
-        if (block.size + nextblock.size >= capacity) break;
+        if (block.size + nextblock.size >= Capacity) break;
         for (int i = 0; i < nextblock.size; i++) {
             block.map[i + block.size] = nextblock.map[i];
         }
@@ -247,7 +247,7 @@ void AccountData::insert(const Account& account) {
         block.map[i] = block.map[i - 1];
     }
     block.map[pose] = account;
-    if (block.size > capacity) {
+    if (block.size > Capacity) {
         block_split(target, tar, block);
     } else {
         write_account(target, block);
@@ -295,7 +295,7 @@ void AccountData::erase(const Account& account) {
         dir.min_account = block.map[0];
         write_dir(tar, dir);
     }
-    if (block.size < capacity / 2) {
+    if (block.size < Capacity / 2) {
         block_merge(target, tar, block);
     }
 }

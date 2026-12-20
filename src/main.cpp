@@ -1,4 +1,353 @@
 #include <iostream>
+#include "System.h"
+#include <sstream>
+#include <iomanip>
+#include <unordered_set>
+void spaceclear(std::string& s) {
+    int left = 0;
+    while (left < s.size() && s[left] == ' ') ++left;
+    int right = s.size();
+    while (right > left && s[right - 1] == ' ') --right;
+    s = s.substr(left, right - left);
+}
+bool condition_parser(const std::string& rest, std::string& method, std::string& key) {
+    std::istringstream ss(rest);
+    std::string left;
+    spaceclear(left);
+    if (!std::getline(ss, left, '=')) return false;
+    if (left == "-ISBN") {
+        if (!(ss >> key)) return false;
+        method = "isbn";
+    } else if (left == "-name") {
+        if (!(ss >> std::quoted(key))) return false;
+        method = "bookname";
+    } else if (left == "-author") {
+        if (!(ss >> std::quoted(key))) return false;
+        method = "author";
+    } else if (left == "-keyword") {
+        if (!(ss >> std::quoted(key))) return false;
+        if (key.find('|') != std::string::npos) return false;
+        method = "keyword";
+    } else {
+        return false;
+    }
+    if (key.empty()) return false;
+    return true;
+}
+bool KeywordJudge(const std::string& s) {
+    std::unordered_set<std::string> set;
+    if (s.empty() || s.size() > 60) return false;
+    std::string tmp;
+    for (int i = 0; i < s.size(); i++) {
+        if (s[i] == '|') {
+            if (tmp.empty()) return false;
+            if (set.find(tmp) != set.end()) return false;
+            set.insert(tmp);
+            tmp.clear();
+        } else {
+            tmp += s[i];
+        }
+    }
+    if (tmp.size() == 0) return false;
+    if (set.find(tmp) != set.end()) return false;
+    set.insert(tmp);
+    return true;
+}
+bool PriceJudge(const std::string& s) {
+    if (s.size() == 0 || s.size() > 13) return false;
+    auto p = s.find('.');
+    if (p == std::string::npos) {
+        for (int i = 0; i < s.size(); i++) {
+            if (s[i] < '0' || s[i] > '9') return false;
+        }
+        return true;
+    }
+    if (s.find('.',p) != std::string::npos) return false;
+    if (p == 0 || p == s.size() - 1) return false;
+    if (s.size() - 1 - p > 2) return false;
+    for (int i = 0; i < s.size(); i++) {
+        if (i != p && (s[i] < '0' || s[i] > '9')) return false;
+    }
+    return true;
+}
 int main() {
-
+    std::ios::sync_with_stdio(0);std::cin.tie(0);std::cout.tie(0);
+    System system;
+    std::string order;
+    while (std::getline(std::cin, order)) {
+        std::istringstream ss(order);
+        std::string first;
+        ss >> first;
+        if (first == "quit" || first == "exit") {
+            return 0;
+        }else if (first == "su" ) {
+            std::string userID;
+            std::string password;
+            if (!(ss >> userID)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            bool tag = (bool)(ss >> password);
+            if (!system.login(userID, password, tag)) {
+                std::cout << "Invalid\n";
+            }
+        }else if (first == "logout") {
+            if (!system.logout()) {
+                std::cout << "Invalid\n";
+            }
+        }else if (first == "register") {
+            std::string userID, password, username;
+            if (!(ss >> userID >> password >> username)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (userID.size() > 30 || password.size() > 30 || username.size() > 30) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (!system.registerAccount(userID, password, username)) {
+                std::cout << "Invalid\n";
+            }
+        }else if (first == "passwd") {
+            std::string userID, oldpd, newpd;
+            if (!(ss >> userID >> oldpd)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (ss >> newpd) {
+                if (newpd.size() > 30) {
+                    std::cout << "Invalid\n";
+                    continue;
+                }
+                if(!system.changePassword(userID, oldpd, newpd)) {
+                    std::cout << "Invalid\n";
+                }
+            }else {
+                if (oldpd.size() > 30) {
+                    std::cout << "Invalid\n";
+                    continue;
+                }
+                if (!system.changePassword(userID, "", oldpd)) {
+                    std::cout << "Invalid\n";
+                }
+            }
+        }else if (first == "useradd") {
+            std::string userID, password, username;
+            int privilege = 0;
+            if (!(ss >> userID >> password >> privilege >> username)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (userID.size() > 30 || password.size() > 30 || username.size() > 30) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (privilege != 1 && privilege != 3 && privilege != 7) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (!system.addAccount(userID, password, privilege, username)) {
+                std::cout << "Invalid\n";
+            }
+        }else if (first =="delete") {
+            std::string userID;
+            if (!(ss >> userID)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (!system.deleteAccount(userID)) {
+                std::cout << "Invalid\n";
+            }
+        }else if (first == "show") {
+            std::string rest;
+            std::getline(ss, rest);
+            spaceclear(rest);
+            if (rest.empty()) {
+                if (!system.show("all")) {
+                    std::cout << "Invalid\n";
+                }
+                continue;
+            }
+            std::istringstream nss(rest);
+            std::string head;
+            nss >> head;
+            if (head == "finance") {
+                std::string count;
+                if (nss >> count) {
+                    std::istringstream nnss(count);
+                    int realcount = 0;
+                    if (!(nnss >> realcount)) {
+                        std::cout << "Invalid\n";
+                        continue;
+                    }
+                    if (!system.showFinance(realcount, true)) {
+                        std::cout << "Invalid\n";
+                    }
+                    continue;
+                }else {
+                    if (!system.showFinance(0, false)) {
+                        std::cout << "Invalid\n";
+                    }
+                    continue;
+                }
+            }
+            std::string method, key;
+            if (!condition_parser(rest, method, key)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (!system.show(method, key)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+        }else if (first == "buy") {
+            std::string isbn;
+            int quantity = 0;
+            if (!(ss >> isbn >> quantity)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (quantity <= 0) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (!system.buyBook(isbn, quantity)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+        }else if (first == "select") {
+            std::string isbn;
+            if (!(ss >> isbn)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (!system.selectBook(isbn)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+        }else if (first == "modify") {
+            std::string rest;
+            std::getline(ss, rest);
+            spaceclear(rest);
+            Book newbook = system.getSelect();
+            if (rest.empty()) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (newbook.ISBN_len == 0) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            bool valid = true;
+            std::istringstream nss(rest);
+            std::string tmp;
+            std::unordered_set<std::string> set;
+            while (std::getline(nss, tmp,'=')) {
+                spaceclear(tmp);
+                if (set.find(tmp) != set.end()) {
+                    valid = false;
+                    break;
+                }
+                set.insert(tmp);
+                std::string key;
+                if (tmp == "-name" || tmp == "-author" || tmp == "-keyword") {
+                    if (!(nss >> std::quoted(key))) {
+                        valid = false;
+                        break;
+                    }
+                }else if (tmp == "-ISBN" || tmp == "-price") {
+                    if (!(nss >> key)) {
+                        valid = false;
+                        break;
+                    }
+                }else {
+                    valid = false;
+                    break;
+                }
+                if (key.size() == 0) {
+                    valid = false;
+                    break;
+                }
+                if (tmp == "-ISBN") {
+                    if (key == std::string(system.getSelect().ISBN, system.getSelect().ISBN_len)) {
+                        valid = false;
+                        break;
+                    }
+                    if (key.size() > 20) {
+                        valid = false;
+                        break;
+                    }
+                    std::memset(newbook.ISBN, 0, 20);
+                    std::memcpy(newbook.ISBN, key.c_str(), key.size());
+                    newbook.ISBN_len = key.size();
+                } else if (tmp == "-name") {
+                    if (key.size() > 60) {
+                        valid = false;
+                        break;
+                    }
+                    std::memset(newbook.Bookname, 0, 60);
+                    std::memcpy(newbook.Bookname, key.c_str(), key.size());
+                    newbook.Bookname_len = key.size();
+                } else if (tmp == "-author") {
+                    if (key.size() > 60) {
+                        valid = false;
+                        break;
+                    }
+                    std::memset(newbook.Author, 0, 60);
+                    std::memcpy(newbook.Author, key.c_str(), key.size());
+                    newbook.Author_len = key.size();
+                } else if (tmp == "-keyword") {
+                    if (!KeywordJudge(key)) {
+                        valid = false;
+                        break;
+                    }
+                    if (key.size() > 60) {
+                        valid = false;
+                        break;
+                    }
+                    std::memset(newbook.keyword, 0, 60);
+                    std::memcpy(newbook.keyword, key.c_str(), key.size());
+                    newbook.keyword_len = key.size();
+                } else if (tmp == "-price") {
+                    if (!PriceJudge(key)) {
+                        valid = false;
+                        continue;
+                    }
+                    std::istringstream nnss(key);
+                    if (!(nnss >> newbook.price)) {
+                        valid = false;
+                        break;
+                    }
+                }
+                if (!valid ||!system.modifyBook(newbook)) {
+                    std::cout << "Invalid\n";
+                    continue;
+                }
+                continue;
+            }
+        }else if (first == "import") {
+            int quantity = 0;
+            std::string cost;
+            double totalCost = 0;
+            if (!(ss >> quantity >> cost)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (!PriceJudge(cost)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            std::istringstream nss(cost);
+            if (!(nss >> totalCost)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (!system.importBook(quantity, totalCost)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+        }else {
+            std::cout << "Invalid\n";
+        }
+    }
 }

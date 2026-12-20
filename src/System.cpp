@@ -1,7 +1,7 @@
 #include "System.h"
 #include <iomanip>
 #include <algorithm>
-System::System() : database(), log_stack(), cnt_account{}, cnt_book{} {
+System::System() : database(), log_stack(), book_stack(), cnt_account{}, cnt_book{} {
 }
 Account System::getAccount() {
     return cnt_account;
@@ -9,9 +9,22 @@ Account System::getAccount() {
 int System::getAuthority() {
     return cnt_account.privilege;
 };
-bool System::login(std::string userId, std::string password) {
-    if (!database.checkAccount(userId, password)) return false;
+void System::updateselect() {
+    if (cnt_book.ISBN_len == 0) return;
+    std::string isbn(cnt_book.ISBN, cnt_book.ISBN_len);
+    Book book{};
+    if (database.ISBN_queryBook(isbn, book)) {
+        cnt_book = book;
+        if (!book_stack.empty()) {
+            book_stack.back() = cnt_book;
+        }
+    }
+}
+bool System::login(std::string userId, std::string password, bool tag) {
     Account account = database.getAccount(userId);
+    if (account.userid_len == 0) return false;
+    if (getAuthority() <= account.privilege && !tag) return false;
+    if (!database.checkAccount(userId, password)) return false;
     log_stack.push_back(account);
     cnt_account = account;
     return true;
@@ -19,10 +32,13 @@ bool System::login(std::string userId, std::string password) {
 bool System::logout() {
     if (log_stack.empty()) return false;
     log_stack.pop_back();
+    book_stack.pop_back();
     if (log_stack.empty()) {
         cnt_account = Account{};
+        cnt_book = Book{};
     }else {
         cnt_account = log_stack.back();
+        cnt_book = book_stack.back();
     }
     return true;
 };
@@ -72,9 +88,9 @@ bool System::deleteAccount(std::string userId) {
 bool System::buyBook(std::string isbn, int quantity) {
     if (getAuthority() < 1 || quantity <= 0) return false;
     double totalPrice = 0;
-    if (cnt_book.ISBN_len == 0) return false;
     if (!database.buyBook(isbn, quantity, totalPrice)) return false;
     cnt_book.stock -= quantity;
+    updateselect();
     std::cout << std::fixed << std::setprecision(2)<< totalPrice << '\n';
     return true;
 };
@@ -90,6 +106,7 @@ bool System::modifyBook(Book newbook) {
     }
     database.modifyBook(cnt_book, newbook);
     cnt_book = newbook;
+    updateselect();
     return true;
 };
 
@@ -100,6 +117,7 @@ bool System::importBook(int quantity, double totalCost) {
     std::string isbn(cnt_book.ISBN, cnt_book.ISBN_len);
     database.import(isbn, quantity, totalCost);
     cnt_book.stock += quantity;
+    updateselect();
     return true;
 };
 
@@ -152,4 +170,8 @@ bool System::show(std::string method, std::string key) {
         std::cout << std::string(book.ISBN, book.ISBN_len) << '\t' << std::string(book.Bookname, book.Bookname_len) << '\t' << std::string(book.Author, book.Author_len) << '\t' << std::string(book.keyword, book.keyword_len) << '\t' << std::fixed << std::setprecision(2) << book.price << '\t' << book.stock << '\n';
     }
     return true;
+}
+
+Book System::getSelect() {
+    return cnt_book;
 }

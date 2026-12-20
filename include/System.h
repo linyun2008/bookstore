@@ -6,13 +6,15 @@ class System {
 private:
     Database database;
     std::vector<Account> log_stack;
+    std::vector<Book> book_stack;
     Account cnt_account;
     Book cnt_book;
+    void updateselect();
 public:
     System();
     Account getAccount();
     int getAuthority();
-    bool login(std::string userId, std::string password);
+    bool login(std::string userId, std::string password, bool tag);
     bool logout();
     bool isLoggedIn(std::string userId);
     bool selectBook(std::string isbn);
@@ -25,5 +27,6 @@ public:
     bool importBook(int quantity, double totalCost);
     bool showFinance(int count, bool hasCount);
     bool show(std::string method, std::string key = "");
+    Book getSelect();
 };
 #endif //BOOKSTORE_SYSTEM_H

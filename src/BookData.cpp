@@ -51,6 +51,18 @@ Header make_header() {
     head.head_free_num = -1;
     return head;
 }
+Book make_book(std::string isbn, std::string bookname, std::string author, std::string keyword) {
+    Book book{};
+    book.ISBN_len = isbn.size();
+    memcpy(book.ISBN, isbn.c_str(), book.ISBN_len);
+    book.Bookname_len = bookname.size();
+    memcpy(book.Bookname, bookname.c_str(), bookname.size());
+    book.Author_len = author.size();
+    memcpy(book.Author, author.c_str(), author.size());
+    book.keyword_len = keyword.size();
+    memcpy(book.keyword, keyword.c_str(), keyword.size());
+    return book;
+};
 Bookname_record make_bookname_record(std::string bookname, std::string isbn) {
     Bookname_record bookname_record{};
     bookname_record.len = bookname.size();

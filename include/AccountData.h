@@ -4,7 +4,7 @@
 #include <fstream>
 #include <string>
 using ll = long long;
-const int capacity = 64;
+const int Capacity = 64;
 struct Account {
     char userid[30];
     char password[30];
@@ -20,10 +20,10 @@ struct dirEntry {
 };
 struct Block {
     ll next;
-    Account map[capacity + 3];
+    Account map[Capacity + 3];
     ll size;
 };
-struct Header {
+struct Headerr {
     int size;
     int real_size;
     int head_num;
@@ -36,7 +36,7 @@ private:
     std::fstream dir_file_;
     std::string Account_path_;
     std::string dir_path_;
-    Header Head;
+    Headerr Head;
     void read_ready(std::fstream& f, ll x);
     void write_ready(std::fstream& f, ll x);
 

@@ -19,18 +19,7 @@ struct Book {
     int stock;
     double price;
 };
-Book make_book(std::string isbn, std::string bookname = "", std::string author = "", std::string keyword = "") {
-    Book book{};
-    book.ISBN_len = isbn.size();
-    memcpy(book.ISBN, isbn.c_str(), book.ISBN_len);
-    book.Bookname_len = bookname.size();
-    memcpy(book.Bookname, bookname.c_str(), bookname.size());
-    book.Author_len = author.size();
-    memcpy(book.Author, author.c_str(), author.size());
-    book.keyword_len = keyword.size();
-    memcpy(book.keyword, keyword.c_str(), keyword.size());
-    return book;
-};
+Book make_book(std::string isbn, std::string bookname = "", std::string author = "", std::string keyword = "");
 struct Bookname_record {
     char Bookname[60];
     char ISBN[20];
