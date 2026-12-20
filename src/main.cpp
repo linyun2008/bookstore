@@ -5,24 +5,23 @@
 #include <unordered_set>
 void spaceclear(std::string& s) {
     int left = 0;
-    while (left < s.size() && (s[left] == ' ' || s[left] == '"')) {
+    while (left < s.size() && (s[left] == ' ')) {
         left++;
     }
     int right = s.size();
-    while (right > left && (s[right - 1] == ' ' || s[right - 1] == '"')) {
+    while (right > left && (s[right - 1] == ' ')) {
         right--;
     }
     s = s.substr(left, right - left);
 }
 bool quote(std::istringstream& ss, std::string& key) {
-    std::string s;
-    while (ss >> s) {
-        spaceclear(s);
-        key += s;
-        key += ' ';
+    char p;
+    if (!ss.get(p) || p != '"') return false;
+    while (ss.get(p)) {
+        if (p == '"') return true;
+        key += p;
     }
-    if (key.empty()) return false;
-    return true;
+    return false;
 }
 bool condition_parser(const std::string& rest, std::string& method, std::string& key) {
     std::istringstream ss(rest);
