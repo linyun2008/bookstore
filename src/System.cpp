@@ -112,6 +112,13 @@ bool System::modifyBook(Book newbook) {
         if (database.ISBN_queryBook(newIsbn, book)) return false;
     }
     database.modifyBook(cnt_book, newbook);
+    for (auto& p : book_stack) {
+        if (p.ISBN_len == 0) continue;
+        std::string isbn(p.ISBN, p.ISBN_len);
+        if (isbn == oldIsbn) {
+            p = newbook;
+        }
+    }
     cnt_book = newbook;
     if (!book_stack.empty()) {
         book_stack.back() = newbook;
