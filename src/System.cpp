@@ -74,7 +74,7 @@ bool System::changePassword(std::string userId, std::string currentPassword, std
     if (getAuthority() < 1 ) return false;
     Account account = database.getAccount(userId);
     if (account.userid_len == 0) return false;
-    bool tag = (getAuthority() == 7);
+    bool tag = (getAuthority() == 7) && (currentPassword.size() == 0);
     return database.change_Password(userId, currentPassword, newPassword, tag);
 };
 
