@@ -3,6 +3,25 @@
 #include <sstream>
 #include <iomanip>
 #include <unordered_set>
+bool ASCIIcheck(std::string s) {
+    for (int i = 0; i < s.size(); i++) {
+        if (s[i] < 33 || s[i] > 126) return false;
+    }
+    return true;
+}
+bool IDcheck(std::string s) {
+    for (int i = 0; i < s.size(); i++) {
+        if ((s[i] < '0' || s[i] > '9') && (s[i] < 'A' || s[i] > 'Z') && (s[i] < 'a' || s[i] > 'z') && (s[i] != '_')) return false;
+    }
+    return true;
+}
+bool namecheck(std::string s) {
+    for (int i = 0; i < s.size(); i++) {
+        if (s[i] < 33 || s[i] > 126) return false;
+        if (s[i] == '"') return false;
+    }
+    return true;
+}
 void spaceclear(std::string& s) {
     int left = 0;
     while (left < s.size() && (s[left] == ' ')) {
@@ -36,18 +55,22 @@ bool condition_parser(const std::string& rest, std::string& method, std::string&
     if (left == "-ISBN") {
         if (!(ss >> key)) return false;
         if (key.size() > 20) return false;
+        if (!ASCIIcheck(key)) return false;
         method = "isbn";
     } else if (left == "-name") {
         if (!quote(ss,key)) return false;
         if (key.size() > 60) return false;
+        if (!namecheck(key)) return false;
         method = "bookname";
     } else if (left == "-author") {
         if (!quote(ss, key)) return false;
         if (key.size() > 60) return false;
+        if (!namecheck(key)) return false;
         method = "author";
     } else if (left == "-keyword") {
         if (!quote(ss, key)) return false;
         if (key.size() > 60) return false;
+        if (!namecheck(key)) return false;
         if (key.find('|') != std::string::npos) return false;
         method = "keyword";
     } else {
@@ -118,7 +141,7 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
-            if (userID.size() > 30) {
+            if (userID.size() > 30 || !IDcheck(userID)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -128,7 +151,7 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
-            if (tag && password.size() > 30) {
+            if (tag && password.size() > 30 || !IDcheck(password)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -159,6 +182,10 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
+            if (!IDcheck(userID) || !IDcheck(password) || !ASCIIcheck(username)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
             if (!system.registerAccount(userID, password, username)) {
                 std::cout << "Invalid\n";
             }
@@ -168,7 +195,7 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
-            if (userID.size() > 30 || oldpd.size() > 30) {
+            if (userID.size() > 30 || oldpd.size() > 30 || !IDcheck(userID) || !IDcheck(oldpd)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -178,7 +205,7 @@ int main() {
                     std::cout << "Invalid\n";
                     continue;
                 }
-                if (newpd.size() > 30) {
+                if (newpd.size() > 30 || !IDcheck(newpd)) {
                     std::cout << "Invalid\n";
                     continue;
                 }
@@ -210,6 +237,10 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
+            if (!IDcheck(userID) || !IDcheck(password) || !ASCIIcheck(username)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
             if (Privilege.size() > 1) {
                 std::cout << "Invalid\n";
                 continue;
@@ -233,7 +264,7 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
-            if (userID.size() > 30) {
+            if (userID.size() > 30 || !IDcheck(userID)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -318,7 +349,7 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
-            if (isbn.size() > 20) {
+            if (isbn.size() > 20 || !ASCIIcheck(isbn)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -361,7 +392,7 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
-            if (isbn.size() > 20) {
+            if (isbn.size() > 20 || !ASCIIcheck(isbn)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -422,7 +453,7 @@ int main() {
                         valid = false;
                         break;
                     }
-                    if (key.size() > 20) {
+                    if (key.size() > 20 || !ASCIIcheck(key)) {
                         valid = false;
                         break;
                     }
@@ -430,7 +461,7 @@ int main() {
                     std::memcpy(newbook.ISBN, key.c_str(), key.size());
                     newbook.ISBN_len = key.size();
                 } else if (tmp == "-name") {
-                    if (key.size() > 60) {
+                    if (key.size() > 60 || !namecheck(key)) {
                         valid = false;
                         break;
                     }
@@ -438,7 +469,7 @@ int main() {
                     std::memcpy(newbook.Bookname, key.c_str(), key.size());
                     newbook.Bookname_len = key.size();
                 } else if (tmp == "-author") {
-                    if (key.size() > 60) {
+                    if (key.size() > 60 || !namecheck(key)) {
                         valid = false;
                         break;
                     }
@@ -446,7 +477,7 @@ int main() {
                     std::memcpy(newbook.Author, key.c_str(), key.size());
                     newbook.Author_len = key.size();
                 } else if (tmp == "-keyword") {
-                    if (!KeywordJudge(key)) {
+                    if (!KeywordJudge(key) || !namecheck(key)) {
                         valid = false;
                         break;
                     }

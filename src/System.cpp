@@ -128,6 +128,7 @@ bool System::modifyBook(Book newbook) {
 };
 
 bool System::importBook(int quantity, double totalCost) {
+    if (cnt_book.stock + quantity < 0) return false;
     if (getAuthority() < 3) return false;
     if (quantity <= 0 || totalCost <= 0) return false;
     if (cnt_book.ISBN_len == 0) return false;
