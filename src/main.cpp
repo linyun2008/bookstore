@@ -5,10 +5,24 @@
 #include <unordered_set>
 void spaceclear(std::string& s) {
     int left = 0;
-    while (left < s.size() && s[left] == ' ') ++left;
+    while (left < s.size() && (s[left] == ' ' || s[left] == '"')) {
+        left++;
+    }
     int right = s.size();
-    while (right > left && s[right - 1] == ' ') --right;
+    while (right > left && (s[right - 1] == ' ' || s[right - 1] == '"')) {
+        right--;
+    }
     s = s.substr(left, right - left);
+}
+bool quote(std::istringstream& ss, std::string& key) {
+    std::string s;
+    while (ss >> s) {
+        spaceclear(s);
+        key += s;
+        key += ' ';
+    }
+    if (key.empty()) return false;
+    return true;
 }
 bool condition_parser(const std::string& rest, std::string& method, std::string& key) {
     std::istringstream ss(rest);
@@ -19,13 +33,13 @@ bool condition_parser(const std::string& rest, std::string& method, std::string&
         if (!(ss >> key)) return false;
         method = "isbn";
     } else if (left == "-name") {
-        if (!(ss >> std::quoted(key))) return false;
+        if (!quote(ss,key)) return false;
         method = "bookname";
     } else if (left == "-author") {
-        if (!(ss >> std::quoted(key))) return false;
+        if (!quote(ss, key)) return false;
         method = "author";
     } else if (left == "-keyword") {
-        if (!(ss >> std::quoted(key))) return false;
+        if (!quote(ss, key)) return false;
         if (key.find('|') != std::string::npos) return false;
         method = "keyword";
     } else {
@@ -299,7 +313,7 @@ int main() {
                 set.insert(tmp);
                 std::string key;
                 if (tmp == "-name" || tmp == "-author" || tmp == "-keyword") {
-                    if (!(nss >> std::quoted(key))) {
+                    if (!quote(nss, key)) {
                         valid = false;
                         break;
                     }
