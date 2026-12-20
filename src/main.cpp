@@ -3,6 +3,7 @@
 #include <sstream>
 #include <iomanip>
 #include <unordered_set>
+#include <ctype.h>
 bool ASCIIcheck(std::string s) {
     for (int i = 0; i < s.size(); i++) {
         if (s[i] < 33 || s[i] > 126) return false;
@@ -122,6 +123,17 @@ int main() {
     System system;
     std::string order;
     while (std::getline(std::cin, order)) {
+        bool space = false;
+        for (int i = 0; i < order.size(); i++) {
+            if (isspace((unsigned char)order[i]) && order[i] != ' ') {
+                space = true;
+                break;
+            }
+        }
+        if (space) {
+            std::cout << "Invalid\n";
+            continue;
+        }
         std::istringstream ss(order);
         std::string first;
         if (!(ss >> first)) {
