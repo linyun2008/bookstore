@@ -77,7 +77,10 @@ int main() {
     while (std::getline(std::cin, order)) {
         std::istringstream ss(order);
         std::string first;
-        ss >> first;
+        if (!(ss >> first)) {
+            std::cout << '\n';
+            continue;
+        }
         if (first == "quit" || first == "exit") {
             return 0;
         }else if (first == "su" ) {
@@ -88,16 +91,31 @@ int main() {
                 continue;
             }
             bool tag = (bool)(ss >> password);
+            std::string ex;
+            if (ss >> ex) {
+                std::cout << "Invalid\n";
+                continue;
+            }
             if (!system.login(userID, password, tag)) {
                 std::cout << "Invalid\n";
             }
         }else if (first == "logout") {
+            std::string ex;
+            if (ss >> ex) {
+                std::cout << "Invalid\n";
+                continue;
+            }
             if (!system.logout()) {
                 std::cout << "Invalid\n";
             }
         }else if (first == "register") {
             std::string userID, password, username;
             if (!(ss >> userID >> password >> username)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            std::string ex;
+            if (ss >> ex) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -115,6 +133,11 @@ int main() {
                 continue;
             }
             if (ss >> newpd) {
+                std::string ex;
+                if (ss >> ex) {
+                    std::cout << "Invalid\n";
+                    continue;
+                }
                 if (newpd.size() > 30) {
                     std::cout << "Invalid\n";
                     continue;
@@ -138,6 +161,11 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
+            std::string ex;
+            if (ss >> ex) {
+                std::cout << "Invalid\n";
+                continue;
+            }
             if (userID.size() > 30 || password.size() > 30 || username.size() > 30) {
                 std::cout << "Invalid\n";
                 continue;
@@ -152,6 +180,11 @@ int main() {
         }else if (first =="delete") {
             std::string userID;
             if (!(ss >> userID)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            std::string ex;
+            if (ss >> ex) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -177,6 +210,11 @@ int main() {
                     std::istringstream nnss(count);
                     int realcount = 0;
                     if (!(nnss >> realcount)) {
+                        std::cout << "Invalid\n";
+                        continue;
+                    }
+                    std::string ex;
+                    if (nss >> ex) {
                         std::cout << "Invalid\n";
                         continue;
                     }
@@ -207,6 +245,11 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
+            std::string ex;
+            if (ss >> ex) {
+                std::cout << "Invalid\n";
+                continue;
+            }
             if (quantity <= 0) {
                 std::cout << "Invalid\n";
                 continue;
@@ -218,6 +261,11 @@ int main() {
         }else if (first == "select") {
             std::string isbn;
             if (!(ss >> isbn)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            std::string ex;
+            if (ss >> ex) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -330,6 +378,11 @@ int main() {
             std::string cost;
             double totalCost = 0;
             if (!(ss >> quantity >> cost)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            std::string ex;
+            if (ss >> ex) {
                 std::cout << "Invalid\n";
                 continue;
             }

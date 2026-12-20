@@ -311,7 +311,7 @@ ll AccountData::find(std::string userid, Account& account) {
         for (int i = 0; i < block.size; ++i) {
             if (string_cmp(block.map[i], userid) == 0) {
                 account = block.map[i];
-                return account_pose(progress) + i * sizeof(account);
+                return account_pose(progress) + i * sizeof(account) + sizeof(ll);
             }
         }
         progress = block.next;

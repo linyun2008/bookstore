@@ -51,7 +51,6 @@ bool Database::buyBook(std::string isbn, int quantity, double& totalprice) {
     if (book.stock < quantity) return false;
     totalprice = book.price * quantity;
     bookdata.purchase(isbn, quantity);
-    //日志操作
     journal.add_payment(totalprice);
     return true;
 }

@@ -45,7 +45,7 @@ void Journal::add_payment(double pay) {
     payment record{};
     record.pay = pay;
     record.id = count;
-    payment_file.seekp(pay_pose(count));
+    payment_file.seekp(pay_pose(count + 1));
     payment_file.write(reinterpret_cast<char*>(&record),sizeof(record));
     count++;
 }

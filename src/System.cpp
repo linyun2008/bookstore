@@ -10,14 +10,16 @@ int System::getAuthority() {
     return cnt_account.privilege;
 };
 void System::updateselect() {
-    if (cnt_book.ISBN_len == 0) return;
-    std::string isbn(cnt_book.ISBN, cnt_book.ISBN_len);
-    Book book{};
-    if (database.ISBN_queryBook(isbn, book)) {
-        cnt_book = book;
-        if (!book_stack.empty()) {
-            book_stack.back() = cnt_book;
+    for (int i = 0 ; i < book_stack.size(); i++) {
+        if (book_stack[i].ISBN_len == 0) continue;
+        std::string isbn(book_stack[i].ISBN, book_stack[i].ISBN_len);
+        Book book{};
+        if (database.ISBN_queryBook(isbn, book)) {
+            book_stack[i] = book;
         }
+    }
+    if (!book_stack.empty()) {
+        cnt_book = book_stack.back();
     }
 }
 bool System::login(std::string userId, std::string password, bool tag) {
@@ -27,6 +29,8 @@ bool System::login(std::string userId, std::string password, bool tag) {
     if (!database.checkAccount(userId, password)) return false;
     log_stack.push_back(account);
     cnt_account = account;
+    book_stack.push_back(Book{});
+    cnt_book = Book{};
     return true;
 };
 bool System::logout() {
@@ -89,7 +93,6 @@ bool System::buyBook(std::string isbn, int quantity) {
     if (getAuthority() < 1 || quantity <= 0) return false;
     double totalPrice = 0;
     if (!database.buyBook(isbn, quantity, totalPrice)) return false;
-    cnt_book.stock -= quantity;
     updateselect();
     std::cout << std::fixed << std::setprecision(2)<< totalPrice << '\n';
     return true;
