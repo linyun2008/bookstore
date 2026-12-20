@@ -18,7 +18,12 @@ bool quote(std::istringstream& ss, std::string& key) {
     char p;
     if (!ss.get(p) || p != '"') return false;
     while (ss.get(p)) {
-        if (p == '"') return true;
+        if (p == '"') {
+            if (ss.get(p)) {
+                if (p != ' ') return false;
+            }
+            return true;
+        }
         key += p;
     }
     return false;
