@@ -61,7 +61,7 @@ payrecord Journal::calc_payment(int num) {
         if (record.pay > 0) {
             result.income += record.pay;
         }else {
-            result.cost += record.pay;
+            result.cost -= record.pay;
         }
     }
     return result;

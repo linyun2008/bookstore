@@ -66,6 +66,7 @@ void Database::import(std::string isbn, int quantity, double totalcost) {
     }else {
         bookdata.purchase(isbn, -quantity);
     }
+    journal.add_payment(-totalcost);
 }
 
 int Database::getCount() {
@@ -78,4 +79,8 @@ payrecord Database::getpay(int count) {
 
 std::vector<Book> Database::getAll() {
     return bookdata.get_all();
+}
+
+void Database::insertBook(Book book) {
+    bookdata.insert(book);
 }

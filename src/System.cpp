@@ -26,7 +26,7 @@ bool System::login(std::string userId, std::string password, bool tag) {
     Account account = database.getAccount(userId);
     if (account.userid_len == 0) return false;
     if (getAuthority() <= account.privilege && !tag) return false;
-    if (!database.checkAccount(userId, password)) return false;
+    if (!database.checkAccount(userId, password) && tag) return false;
     log_stack.push_back(account);
     cnt_account = account;
     book_stack.push_back(Book{});
@@ -59,8 +59,12 @@ bool System::selectBook(std::string isbn) {
     Book book{};
     if (!database.ISBN_queryBook(isbn, book)) {
         book = make_book(isbn);
+        database.insertBook(book);
     }
     cnt_book = book;
+    if (!book_stack.empty()) {
+        book_stack.back() = book;
+    }
     return true;
 };
 bool System::registerAccount(std::string isbn, std::string password, std::string username) {
@@ -109,6 +113,9 @@ bool System::modifyBook(Book newbook) {
     }
     database.modifyBook(cnt_book, newbook);
     cnt_book = newbook;
+    if (!book_stack.empty()) {
+        book_stack.back() = newbook;
+    }
     updateselect();
     return true;
 };

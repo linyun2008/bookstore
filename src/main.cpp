@@ -62,7 +62,7 @@ bool PriceJudge(const std::string& s) {
         }
         return true;
     }
-    if (s.find('.',p) != std::string::npos) return false;
+    if (s.find('.',p + 1) != std::string::npos) return false;
     if (p == 0 || p == s.size() - 1) return false;
     if (s.size() - 1 - p > 2) return false;
     for (int i = 0; i < s.size(); i++) {
@@ -367,12 +367,12 @@ int main() {
                         break;
                     }
                 }
-                if (!valid ||!system.modifyBook(newbook)) {
-                    std::cout << "Invalid\n";
-                    continue;
-                }
+            }
+            if (!valid ||!system.modifyBook(newbook)) {
+                std::cout << "Invalid\n";
                 continue;
             }
+            continue;
         }else if (first == "import") {
             int quantity = 0;
             std::string cost;

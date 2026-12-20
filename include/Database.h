@@ -27,5 +27,6 @@ public:
     int getCount();
     payrecord getpay(int count);
     std::vector<Book> getAll();
+    void insertBook(Book book);
 };
 #endif //BOOKSTORE_DATABASE_H
