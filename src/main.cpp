@@ -30,21 +30,27 @@ bool condition_parser(const std::string& rest, std::string& method, std::string&
     if (!std::getline(ss, left, '=')) return false;
     if (left == "-ISBN") {
         if (!(ss >> key)) return false;
+        if (key.size() > 20) return false;
         method = "isbn";
     } else if (left == "-name") {
         if (!quote(ss,key)) return false;
+        if (key.size() > 60) return false;
         method = "bookname";
     } else if (left == "-author") {
         if (!quote(ss, key)) return false;
+        if (key.size() > 60) return false;
         method = "author";
     } else if (left == "-keyword") {
         if (!quote(ss, key)) return false;
+        if (key.size() > 60) return false;
         if (key.find('|') != std::string::npos) return false;
         method = "keyword";
     } else {
         return false;
     }
     if (key.empty()) return false;
+    std::string ex;
+    if (ss >> ex) return false;
     return true;
 }
 bool KeywordJudge(const std::string& s) {
@@ -103,9 +109,17 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
+            if (userID.size() > 30) {
+                std::cout << "Invalid\n";
+                continue;
+            }
             bool tag = (bool)(ss >> password);
             std::string ex;
             if (ss >> ex) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (tag && password.size() > 30) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -145,6 +159,10 @@ int main() {
                 std::cout << "Invalid\n";
                 continue;
             }
+            if (userID.size() > 30 || oldpd.size() > 30) {
+                std::cout << "Invalid\n";
+                continue;
+            }
             if (ss >> newpd) {
                 std::string ex;
                 if (ss >> ex) {
@@ -169,8 +187,8 @@ int main() {
             }
         }else if (first == "useradd") {
             std::string userID, password, username;
-            int privilege = 0;
-            if (!(ss >> userID >> password >> privilege >> username)) {
+            std::string Privilege;
+            if (!(ss >> userID >> password >> Privilege >> username)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -180,6 +198,16 @@ int main() {
                 continue;
             }
             if (userID.size() > 30 || password.size() > 30 || username.size() > 30) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (Privilege.size() > 1) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            int privilege = 0;
+            std::istringstream nss(Privilege);
+            if (!(nss >> privilege)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -193,6 +221,10 @@ int main() {
         }else if (first =="delete") {
             std::string userID;
             if (!(ss >> userID)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (userID.size() > 30) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -220,10 +252,32 @@ int main() {
             if (head == "finance") {
                 std::string count;
                 if (nss >> count) {
+                    bool valid = true;
+                    for (int i = 0; i < count.size(); i++) {
+                        if (count[i] < '0' || count[i] > '9') {
+                            valid = false;
+                            break;
+                        }
+                    }
+                    if (count.size() > 10) {
+                        valid = false;
+                    }
+                    if (!valid) {
+                        std::cout << "Invalid\n";
+                        continue;
+                    }
                     std::istringstream nnss(count);
                     int realcount = 0;
                     if (!(nnss >> realcount)) {
                         std::cout << "Invalid\n";
+                        continue;
+                    }
+                    if (realcount < 0) {
+                        std::cout << "Invalid\n";
+                        continue;
+                    }
+                    if (realcount == 0) {
+                        std::cout << "\n";
                         continue;
                     }
                     std::string ex;
@@ -243,6 +297,7 @@ int main() {
                 }
             }
             std::string method, key;
+            std::string ex;
             if (!condition_parser(rest, method, key)) {
                 std::cout << "Invalid\n";
                 continue;
@@ -253,13 +308,37 @@ int main() {
             }
         }else if (first == "buy") {
             std::string isbn;
-            int quantity = 0;
-            if (!(ss >> isbn >> quantity)) {
+            std::string number;
+            if (!(ss >> isbn >> number)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (isbn.size() > 20) {
                 std::cout << "Invalid\n";
                 continue;
             }
             std::string ex;
             if (ss >> ex) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            bool valid = true;
+            for (int i = 0; i < number.size(); i++) {
+                if (number[i] > '9' || number[i] < '0') {
+                    valid = false;
+                    break;
+                }
+            }
+            if (number.size() > 10) {
+                valid = false;
+            }
+            if (!valid) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            int quantity = 0;
+            std::istringstream nss(number);
+            if (!(nss >> quantity)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -274,6 +353,10 @@ int main() {
         }else if (first == "select") {
             std::string isbn;
             if (!(ss >> isbn)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (isbn.size() > 20) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -389,8 +472,9 @@ int main() {
         }else if (first == "import") {
             int quantity = 0;
             std::string cost;
+            std::string number;
             double totalCost = 0;
-            if (!(ss >> quantity >> cost)) {
+            if (!(ss >> number >> cost)) {
                 std::cout << "Invalid\n";
                 continue;
             }
@@ -405,6 +489,29 @@ int main() {
             }
             std::istringstream nss(cost);
             if (!(nss >> totalCost)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            bool valid = true;
+            for (int i = 0; i < number.size(); i++) {
+                if (number[i] > '9' || number[i] < '0') {
+                    valid = false;
+                    break;
+                }
+            }
+            if (number.size() > 10) {
+                valid = false;
+            }
+            if (!valid) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            std::istringstream nnss(number);
+            if (!(nnss >> quantity)) {
+                std::cout << "Invalid\n";
+                continue;
+            }
+            if (quantity <= 0) {
                 std::cout << "Invalid\n";
                 continue;
             }
