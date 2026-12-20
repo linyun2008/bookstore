@@ -97,10 +97,14 @@ int main() {
         std::istringstream ss(order);
         std::string first;
         if (!(ss >> first)) {
-            std::cout << '\n';
             continue;
         }
         if (first == "quit" || first == "exit") {
+            std::string ex;
+            if (ss >> ex) {
+                std::cout << "Invalid\n";
+                continue;
+            }
             return 0;
         }else if (first == "su" ) {
             std::string userID;
