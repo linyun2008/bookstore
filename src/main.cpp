@@ -280,10 +280,6 @@ int main() {
                         std::cout << "Invalid\n";
                         continue;
                     }
-                    if (realcount == 0) {
-                        std::cout << "\n";
-                        continue;
-                    }
                     std::string ex;
                     if (nss >> ex) {
                         std::cout << "Invalid\n";
